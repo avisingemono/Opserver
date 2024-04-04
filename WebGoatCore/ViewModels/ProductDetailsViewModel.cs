@@ -2,9 +2,9 @@
 
 namespace WebGoatCore.ViewModels
 {
-    public class OfferDetailsViewModel
+    public class ProductDetailsViewModel
     {
-        public Product Offer { get; set; }
+        public Product Product { get; set; }
         public string ProductImageUrl { get; set; }
         public string? ErrorMessage { get; set; }
         public bool CanAddToCart { get; set; }

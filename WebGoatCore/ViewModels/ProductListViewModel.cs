@@ -3,16 +3,16 @@ using System.Collections.Generic;
 
 namespace WebGoatCore.ViewModels
 {
-    public class OfferListViewModel
+    public class ProductListViewModel
     {
-        public IEnumerable<OfferItem> Offers { get; set; }
+        public IEnumerable<ProductItem> Products { get; set; }
         public IEnumerable<Category> ProductCategories { get; set; }
         public int? SelectedCategoryId { get; set; }
         public string? NameFilter { get; set; }
 
-        public class OfferItem
+        public class ProductItem
         {
-            public Product Offer { get; set; }
+            public Product Product { get; set; }
             public string ImageUrl { get; set; }
         }
     }

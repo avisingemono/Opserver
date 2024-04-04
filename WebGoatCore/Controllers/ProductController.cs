@@ -10,14 +10,14 @@ using WebGoatCore.ViewModels;
 namespace WebGoatCore.Controllers
 {
     [Route("[controller]/[action]")]
-    public class OffersController : Controller
+    public class ProductController : Controller
     {
         private readonly ProductRepository _productRepository;
         private readonly CategoryRepository _categoryRepository;
         private readonly SupplierRepository _supplierRepository;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public OffersController(ProductRepository productRepository, IWebHostEnvironment webHostEnvironment, CategoryRepository categoryRepository, SupplierRepository supplierRepository)
+        public ProductController(ProductRepository productRepository, IWebHostEnvironment webHostEnvironment, CategoryRepository categoryRepository, SupplierRepository supplierRepository)
         {
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
@@ -25,23 +25,23 @@ namespace WebGoatCore.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
-        public IActionResult Index(string? nameFilter, int? selectedCategoryId)
+        public IActionResult Search(string? nameFilter, int? selectedCategoryId)
         {
             if (selectedCategoryId != null && _categoryRepository.GetById(selectedCategoryId.Value) == null)
             {
                 selectedCategoryId = null;
             }
 
-            var offer = _productRepository.FindNonDiscontinuedProducts(nameFilter, selectedCategoryId)
-                .Select(p => new OfferListViewModel.OfferItem()
+            var product = _productRepository.FindNonDiscontinuedProducts(nameFilter, selectedCategoryId)
+                .Select(p => new ProductListViewModel.ProductItem()
                 {
-                    Offer = p,
-                    ImageUrl = GetImageUrlForOffer(p),
+                    Product = p,
+                    ImageUrl = GetImageUrlForProduct(p),
                 });
 
-            return View(new OfferListViewModel()
+            return View(new ProductListViewModel()
             {
-                Offers = offer,
+                Products = product,
                 ProductCategories = _categoryRepository.GetAllCategories(),
                 SelectedCategoryId = selectedCategoryId,
                 NameFilter = nameFilter
@@ -51,13 +51,13 @@ namespace WebGoatCore.Controllers
         [HttpGet("{productId}")]
         public IActionResult Details(int productId)
         {
-            var model = new OfferDetailsViewModel();
+            var model = new ProductDetailsViewModel();
             try
             {
-                var offer = _productRepository.GetProductById(productId);
-                model.Offer = offer;
+                var product = _productRepository.GetProductById(productId);
+                model.Product = product;
                 model.CanAddToCart = true;
-                model.ProductImageUrl = GetImageUrlForOffer(offer);
+                model.ProductImageUrl = GetImageUrlForProduct(product);
             }
             catch (InvalidOperationException)
             {
@@ -81,7 +81,7 @@ namespace WebGoatCore.Controllers
         [HttpGet]
         public IActionResult Add()
         {
-            return View("AddOrEdit", new OfferAddOrEditViewModel()
+            return View("AddOrEdit", new ProductAddOrEditViewModel()
             {
                 AddsNew = true,
                 ProductCategories = _categoryRepository.GetAllCategories(),
@@ -91,21 +91,21 @@ namespace WebGoatCore.Controllers
 
         [Authorize]
         [HttpPost]
-        public IActionResult Add(Product offer)
+        public IActionResult Add(Product product)
         {
             try
             {
-                _productRepository.Add(offer);
-                return RedirectToAction("Edit", new { id = offer.ProductId });
+                _productRepository.Add(product);
+                return RedirectToAction("Edit", new { id = product.ProductId });
             }
             catch
             {
-                return View("AddOrEdit", new OfferAddOrEditViewModel()
+                return View("AddOrEdit", new ProductAddOrEditViewModel()
                 {
                     AddsNew = true,
                     ProductCategories = _categoryRepository.GetAllCategories(),
                     Suppliers = _supplierRepository.GetAllSuppliers(),
-                    Offer = offer,
+                    Product = product,
                 });
             }
         }
@@ -114,30 +114,30 @@ namespace WebGoatCore.Controllers
         [HttpGet("{id}")]
         public IActionResult Edit(int id)
         {
-            return View("AddOrEdit", new OfferAddOrEditViewModel()
+            return View("AddOrEdit", new ProductAddOrEditViewModel()
             {
                 AddsNew = false,
                 ProductCategories = _categoryRepository.GetAllCategories(),
-                Offer = _productRepository.GetProductById(id),
+                Product = _productRepository.GetProductById(id),
             });
         }
 
         [Authorize]
         [HttpPost("{id?}")]
-        public IActionResult Edit(Product offer)
+        public IActionResult Edit(Product product)
         {
-            offer = _productRepository.Update(offer);
-            return View("AddOrEdit", new OfferAddOrEditViewModel()
+            product = _productRepository.Update(product);
+            return View("AddOrEdit", new ProductAddOrEditViewModel()
             {
                 AddsNew = false,
                 ProductCategories = _categoryRepository.GetAllCategories(),
-                Offer = offer,
+                Product = product,
             });
         }
 
-        private string GetImageUrlForOffer(Product offer)
+        private string GetImageUrlForProduct(Product product)
         {
-            var imageUrl = $"/images/productImages/{offer.ProductId}.jpg";
+            var imageUrl = $"/images/productImages/{product.ProductId}.jpg";
             if (!_webHostEnvironment.WebRootFileProvider.GetFileInfo(imageUrl).Exists)
             {
                 imageUrl = "/images/productImages/NoImage.jpg";

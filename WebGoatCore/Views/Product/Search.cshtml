@@ -1,4 +1,4 @@
-﻿@model OfferListViewModel
+﻿@model ProductListViewModel
 
 @{
     ViewData["Title"] = "Search";
@@ -33,17 +33,17 @@
                 <th scope="col">Quantity Per Unit</th>
                 <th scope="col">Price</th>
             </tr>
-            @foreach (var offer in Model.Offers)
+            @foreach (var product in Model.Products)
             {
                 <tr>
                     <td>
-                        <img src="@offer.ImageUrl" style="height:40px;width:40px;">
+                        <img src="@product.ImageUrl" style="height:40px;width:40px;">
                     </td>
                     <td>
-                        <a asp-action="Details" asp-route-productId=@offer.Offer.ProductId>@offer.Offer.ProductName</a>
+                        <a asp-action="Details" asp-route-productId=@product.Product.ProductId>@product.Product.ProductName</a>
                     </td>
-                    <td>@offer.Offer.QuantityPerUnit</td>
-                    <td>$@offer.Offer.UnitPrice</td>
+                    <td>@product.Product.QuantityPerUnit</td>
+                    <td>$@product.Product.UnitPrice</td>
                 </tr>
             }
         </tbody>

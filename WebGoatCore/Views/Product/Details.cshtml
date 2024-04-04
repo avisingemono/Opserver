@@ -1,9 +1,8 @@
-﻿@model OfferDetailsViewModel
+﻿@model ProductDetailsViewModel
 
 @{
     ViewData["Title"] = "Product details";
 }
-
 
 <div>
     @if (@Model.ErrorMessage != null)
@@ -15,17 +14,17 @@
     else
     {
         <div class="productDetail">
-            <img src=@Model.ProductImageUrl alt=@Model.Offer.ProductName>
+            <img src=@Model.ProductImageUrl alt=@Model.Product.ProductName>
             <br>
-            @Model.Offer.ProductName
+            @Model.Product.ProductName
             <br>
-            Category: @(Model.Offer.Category?.CategoryName ?? "No category")
+            Category: @(Model.Product.Category?.CategoryName ?? "No category")
             <br>
-            Unit: @Model.Offer.QuantityPerUnit
+            Unit: @Model.Product.QuantityPerUnit
             <br>
-            Price: @Model.Offer.UnitPrice
+            Price: @Model.Product.UnitPrice
         </div>
-        <form asp-controller="Cart" asp-action="AddOrder" asp-route-offerId=@Model.Offer.ProductId>
+        <form asp-controller="Cart" asp-action="AddOrder" asp-route-productId=@Model.Product.ProductId>
             <label for="quantity">Quantity:</label>
             <input name="quantity" type="text" value="1">
             <input type="submit" value="Add to cart">
